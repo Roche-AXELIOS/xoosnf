@@ -53,4 +53,40 @@ nextflow_pipeline {
             )
         }
     }
+
+    test("stub - personalized Giraffe BAM input uses the unfiltered graph for mitochondrial post-processing") {
+        options "-stub"
+
+        setup {
+            TestFixture.under("${launchDir}/test-data")
+                .bwaRef()
+                .unfilteredGiraffeRef()
+                .variantCallingResources()
+                .bams()
+                .samplesheets()
+                .writeResources()
+        }
+
+        when {
+            params {
+                load("${launchDir}/test-data/resources.json")
+                outdir                                      = "$outputDir"
+                input                                       = "${launchDir}/test-data/inputs/input_samplesheet_bam.csv"
+                aligner                                     = 'pb_giraffe'
+                variant_calling_mode                        = 'germline'
+                enable_mitochondrial_variant_caller         = true
+                enable_giraffe_mitochondrial_bam_post_process = true
+                enable_pangenome_personalization            = true
+                dedup_strategy                              = 'none'
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert path("$outputDir/test_run/HG001/small_variant_caller/mitochondrial").exists() },
+                { assert path("$outputDir/test_run/HG002/small_variant_caller/mitochondrial").exists() }
+            )
+        }
+    }
 }

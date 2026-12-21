@@ -1,0 +1,115 @@
+nextflow_function {
+
+    name "Test tumor-normal sample-type resolution"
+    script "subworkflows/local/utils_xoos_workflow/main.nf"
+    tag "subworkflows"
+    tag "utils_xoos_workflow"
+
+    test("keeps matching explicit FFPE sample types") {
+
+        function "resolveTumorNormalSampleType"
+
+        when {
+            function {
+                """
+                input[0] = 'ffpe'
+                input[1] = 'ffpe'
+                input[2] = 'group1'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == 'ffpe' }
+            )
+        }
+    }
+
+    test("keeps matching explicit cell-line sample types") {
+
+        function "resolveTumorNormalSampleType"
+
+        when {
+            function {
+                """
+                input[0] = 'cell-line'
+                input[1] = 'cell-line'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == 'cell-line' }
+            )
+        }
+    }
+
+    test("rejects conflicting explicit sample types") {
+
+        function "resolveTumorNormalSampleType"
+
+        when {
+            function {
+                """
+                input[0] = 'ffpe'
+                input[1] = 'cell-line'
+                input[2] = 'group1'
+                """
+            }
+        }
+
+        then {
+            def combined = (function.stdout + function.stderr).join('\n')
+            assertAll(
+                { assert function.failed },
+                { assert combined.contains("sample_type mismatch for group group1") }
+            )
+        }
+    }
+
+    test("uses auto-detect when either sample is auto-detect") {
+
+        function "resolveTumorNormalSampleType"
+
+        when {
+            function {
+                """
+                input[0] = 'ffpe'
+                input[1] = 'auto-detect'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == 'auto-detect' }
+            )
+        }
+    }
+
+    test("uses auto-detect when one sample type is missing") {
+
+        function "resolveTumorNormalSampleType"
+
+        when {
+            function {
+                """
+                input[0] = null
+                input[1] = 'cell-line'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == 'auto-detect' }
+            )
+        }
+    }
+}

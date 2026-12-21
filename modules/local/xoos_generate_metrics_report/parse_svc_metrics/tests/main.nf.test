@@ -33,20 +33,20 @@ nextflow_process {
             def reports = process.out.report.collect { tuple ->
                 [tuple[0], new groovy.json.JsonSlurper().parse(path(tuple[1]))]
             }
-            def qcMetricNames = reports.collect { meta, metrics ->
-                metrics.find { it.name.endsWith('/qc_status') }.name
+            def hasPassVariantMetricNames = reports.collect { meta, metrics ->
+                metrics.find { it.name.endsWith('/has_pass_variant') }.name
             }
             assertAll(
                 { assert process.success },
                 { assert reports.size() == 5 },
-                { assert qcMetricNames.sort() == [
-                    'small_variant_mitochondria/qc_status',
-                    'small_variant_pretrained/qc_status',
-                    'small_variant_retrained/qc_status',
-                    'small_variant_tumor_normal/qc_status',
-                    'small_variant_tumor_only/qc_status',
+                { assert hasPassVariantMetricNames.sort() == [
+                    'small_variant_mitochondria/has_pass_variant',
+                    'small_variant_pretrained/has_pass_variant',
+                    'small_variant_retrained/has_pass_variant',
+                    'small_variant_tumor_normal/has_pass_variant',
+                    'small_variant_tumor_only/has_pass_variant',
                 ] },
-                { assert reports.every { meta, metrics -> metrics.find { it.name.endsWith('/qc_status') }.value == 'pass' } },
+                { assert reports.every { meta, metrics -> metrics.find { it.name.endsWith('/has_pass_variant') }.value == 'true' } },
             )
         }
     }

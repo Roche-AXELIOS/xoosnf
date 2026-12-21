@@ -1,6 +1,6 @@
 process XOOS_STR_CALLER {
     conda false
-    container 'ghcr.io/roche-axelios/xoos/str_caller:1.2.0'
+    container 'ghcr.io/roche-axelios/xoos/str_caller:1.2.1'
 
     label 'process_single'
 

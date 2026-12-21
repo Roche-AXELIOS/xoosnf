@@ -36,14 +36,13 @@ lint:
     - tests/pon_validation.nf.test
     - tests/samplesheet_conversion.nf.test
     - tests/subsample_bam_publish.nf.test
-    - tests/samtools_reheader.nf.test
   container_configs: false
 template:
   org: Roche-AXELIOS
   name: xoosnf
   description: XOOS (sbX Optimized Open Source) Nextflow pipeline for processing sequencing data produced by the Roche AXELIOS 1 sequencer
   author: Roche
-  version: 1.2.0
+  version: 1.2.1
   force: true
   outdir: .
   skip_features:

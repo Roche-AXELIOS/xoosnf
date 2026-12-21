@@ -4,7 +4,7 @@ def expandMultipleOptions(optionName, values) {
 
 process XOOS_SMALL_VARIANT_CALLER_FILTER_VARIANTS_MITOCHONDRIA {
     conda false
-    container 'ghcr.io/roche-axelios/xoos/small_variant_caller:1.2.0'
+    container 'ghcr.io/roche-axelios/xoos/small_variant_caller:1.2.1'
 
     label 'process_medium'
 
@@ -46,6 +46,6 @@ process XOOS_SMALL_VARIANT_CALLER_FILTER_VARIANTS_MITOCHONDRIA {
     mkdir -p "small_variant_caller"
     echo "" | gzip > 'small_variant_caller/${prefix}_mito_svc.vcf.gz'
     touch 'small_variant_caller/${prefix}_mito_svc.vcf.gz.tbi'
-    printf 'metric_name\\tvalue\\tpercentage\\tdenominator\\nqc_status\\tNA\\tNA\\tNA\\n' > 'small_variant_caller/${prefix}_mito_svc_metrics.tsv'
+    printf 'metric_name\\tvalue\\tpercentage\\tdenominator\\nhas_pass_variant\\tNA\\tNA\\tNA\\n' > 'small_variant_caller/${prefix}_mito_svc_metrics.tsv'
     """
 }

@@ -45,6 +45,7 @@ nextflow_process {
                 { assert process.out.results_dir.size() == 1 },
                 { assert process.out.results_dir[0][0].id == 'SAMPLE1' },
                 { assert process.out.results_dir[0][1].every { it.toString().contains('/copy_number_caller/') } },
+                { assert process.out.results_dir[0][1].every { !java.nio.file.Files.isSymbolicLink(java.nio.file.Paths.get(it.toString())) } },
             )
         }
     }
@@ -86,6 +87,7 @@ nextflow_process {
                 { assert process.out.results_dir.size() == 1 },
                 { assert process.out.results_dir[0][0].id == 'SAMPLE1' },
                 { assert process.out.results_dir[0][1].every { it.toString().contains('/msi_caller/') } },
+                { assert process.out.results_dir[0][1].every { !java.nio.file.Files.isSymbolicLink(java.nio.file.Paths.get(it.toString())) } },
             )
         }
     }

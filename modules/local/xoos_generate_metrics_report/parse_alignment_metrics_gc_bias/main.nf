@@ -1,5 +1,5 @@
 process XOOS_PARSE_ALIGNMENT_METRICS_GC_BIAS {
-    container 'ghcr.io/roche-axelios/xoosnf/generate-metrics-report:1.2.0'
+    container 'ghcr.io/roche-axelios/xoosnf/generate-metrics-report:1.2.1'
     conda false
 
     label 'process_single'

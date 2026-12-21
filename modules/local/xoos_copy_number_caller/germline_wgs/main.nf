@@ -2,7 +2,7 @@ include { libraryTypeFromRunType } from '../../../../subworkflows/local/utils_xo
 
 process XOOS_COPY_NUMBER_CALLER_GERMLINE_WGS {
     conda false
-    container 'ghcr.io/roche-axelios/xoos/copy_number_caller:1.2.0'
+    container 'ghcr.io/roche-axelios/xoos/copy_number_caller:1.2.1'
 
     label 'process_high'
     tag "${meta.id}"

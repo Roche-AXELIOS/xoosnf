@@ -1,6 +1,6 @@
 process XOOS_MERGE_AND_LABEL_BED {
     conda false
-    container 'ghcr.io/roche-axelios/xoos/alignment_metrics:1.2.0'
+    container 'ghcr.io/roche-axelios/xoos/alignment_metrics:1.2.1'
 
     label 'process_single'
     tag "${meta.id}"

@@ -94,7 +94,7 @@ def resolveRefPathsFromIndexDir(idxDir) {
 }
 
 /*
- * Resolve the static graph components from the filtered Giraffe index.
+ * Resolve the static graph components from the selected Giraffe index.
  * This is also used for pre-aligned BAM/CRAM inputs, where the graph used for
  * the original alignment is unknown and no per-sample graph tuple is emitted.
  */
@@ -126,6 +126,34 @@ def resolveChrmPathsFromIndexDir(idxDir) {
     }
     def prefix = gbzFiles.first().replaceFirst(/\.gbz$/, '')
     return file(baseDir.resolve("${prefix}.chrm_paths.grch38.gaf"), checkIfExists: true)
+}
+
+/*
+ * Resolve the Giraffe resource family used by the initial aligner.
+ * Personalization always starts from the unfiltered graph. Without
+ * personalization, chrM-wrapped resources are selected only when explicitly
+ * enabled; otherwise the existing filtered resources are retained.
+ */
+def giraffeChrmWrappingEnabled(params) {
+    return params.enable_giraffe_chrm_wrapping?.toString()?.toBoolean() ?: false
+}
+
+def resolveGiraffeIndexDir(params) {
+    if (params.enable_pangenome_personalization.toBoolean()) {
+        return params.unfiltered_giraffe_index_dir
+    }
+    return giraffeChrmWrappingEnabled(params)
+        ? params.giraffe_chrm_wrapped_index_dir
+        : params.giraffe_index_dir
+}
+
+def resolveGiraffeReferenceLinearized(params) {
+    if (params.enable_pangenome_personalization.toBoolean()) {
+        return params.unfiltered_giraffe_reference_linearized
+    }
+    return giraffeChrmWrappingEnabled(params)
+        ? params.giraffe_chrm_wrapped_reference_linearized
+        : params.giraffe_reference_linearized
 }
 
 // ---------------------------------------------------------------------------
@@ -191,9 +219,7 @@ def makeFastaChannel(String id, fastaPath, faiPath) {
  * splitintervalsReference, splitintervalsReferenceDict.
  */
 def resolveVcReferences(params, ch_reference) {
-    def candidate_linearized_vc_ref = params.enable_pangenome_personalization.toBoolean()
-        ? params.unfiltered_giraffe_reference_linearized
-        : params.giraffe_reference_linearized
+    def candidate_linearized_vc_ref = resolveGiraffeReferenceLinearized(params)
     def use_linearized_vc_ref = params.aligner in ['pb_giraffe', 'vg_giraffe'] && candidate_linearized_vc_ref
 
     def vc_reference = use_linearized_vc_ref
@@ -257,6 +283,30 @@ def resolveVcReferences(params, ch_reference) {
     ]
 }
 
+/*
+ * Resolve the sample type for a tumor-normal pair.
+ *
+ * A model-specific type is only safe when both samples explicitly agree on
+ * the same type. Any auto-detect or missing value leaves the pair in
+ * auto-detect mode. Explicit ffpe/cell-line disagreement is an invalid pair
+ * configuration and must fail rather than silently selecting a model.
+ */
+def resolveTumorNormalSampleType(tumor_sample_type, normal_sample_type, group_name = null) {
+    def tumor_type = tumor_sample_type?.toString()?.trim()?.toLowerCase()
+    def normal_type = normal_sample_type?.toString()?.trim()?.toLowerCase()
+    def explicit_types = ['ffpe', 'cell-line']
+
+    if (tumor_type in explicit_types && normal_type in explicit_types) {
+        if (tumor_type != normal_type) {
+            def group_label = group_name ? " for group ${group_name}" : ''
+            error("sample_type mismatch${group_label}: tumor='${tumor_type}', normal='${normal_type}'. Both samples must be 'ffpe' or both must be 'cell-line'.")
+        }
+        return tumor_type
+    }
+
+    return 'auto-detect'
+}
+
 // ---------------------------------------------------------------------------
 // R4: Somatic tumor-normal BAM pairing
 // ---------------------------------------------------------------------------
@@ -307,15 +357,11 @@ def pairTumorNormalBams(ch_bams) {
                 meta.tumor_id = tumor[0].id
                 meta.normal_id = normal[0].id
 
-                // Missing or conflicting values use SVC's automatic sample-type detection.
-                def tumor_sample_type = tumor[0].sample_type ?: 'auto-detect'
-                def normal_sample_type = normal[0].sample_type ?: 'auto-detect'
-                if (tumor_sample_type != normal_sample_type) {
-                    log.warn("sample_type mismatch for group ${group.group}: tumor='${tumor_sample_type}', normal='${normal_sample_type}'. Defaulting to 'auto-detect'.")
-                    meta.sample_type = 'auto-detect'
-                } else {
-                    meta.sample_type = tumor_sample_type
-                }
+                meta.sample_type = resolveTumorNormalSampleType(
+                    tumor[0].sample_type,
+                    normal[0].sample_type,
+                    group.group,
+                )
                 meta.tumor_run_name = tumor[0].run_name
                 meta.normal_run_name = normal[0].run_name
 

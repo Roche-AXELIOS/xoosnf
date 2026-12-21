@@ -3,7 +3,7 @@ process XOOS_TUMOR_FRACTION_ESTIMATOR_CONTAMINATION_DETECTION {
     label 'process_high'
 
     conda false
-    container 'ghcr.io/roche-axelios/xoos/tumor_fraction_estimator:1.2.0'
+    container 'ghcr.io/roche-axelios/xoos/tumor_fraction_estimator:1.2.1'
 
     input:
     tuple val(meta), path(bam), path(bai)

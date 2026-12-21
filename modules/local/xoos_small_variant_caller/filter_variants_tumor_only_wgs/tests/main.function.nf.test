@@ -1,0 +1,89 @@
+nextflow_function {
+
+    name "Test tumor-only SVC sample-type option construction"
+    script "modules/local/xoos_small_variant_caller/filter_variants_tumor_only_wgs/main.nf"
+    tag "modules"
+    tag "modules_local"
+    tag "xoos_small_variant_caller"
+
+    test("defaults a missing sample type to auto-detect") {
+
+        function "sampleTypeOption"
+
+        when {
+            function {
+                """
+                input[0] = null
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == '--sample-type auto-detect' }
+            )
+        }
+    }
+
+    test("preserves an explicit FFPE sample type") {
+
+        function "sampleTypeOption"
+
+        when {
+            function {
+                """
+                input[0] = 'ffpe'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == '--sample-type ffpe' }
+            )
+        }
+    }
+
+    test("preserves an explicit cell-line sample type") {
+
+        function "sampleTypeOption"
+
+        when {
+            function {
+                """
+                input[0] = 'cell-line'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == '--sample-type cell-line' }
+            )
+        }
+    }
+
+    test("rejects an unsupported sample type") {
+
+        function "sampleTypeOption"
+
+        when {
+            function {
+                """
+                input[0] = 'unknown'
+                """
+            }
+        }
+
+        then {
+            def combined = (function.stdout + function.stderr).join('\n')
+            assertAll(
+                { assert function.failed },
+                { assert combined.contains('Unknown sample type: unknown') }
+            )
+        }
+    }
+}

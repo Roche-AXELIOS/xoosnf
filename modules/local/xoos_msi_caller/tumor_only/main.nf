@@ -1,6 +1,6 @@
 process XOOS_MSI_CALLER_TUMOR_ONLY {
     conda false
-    container 'ghcr.io/roche-axelios/xoos/msi_caller:1.2.0'
+    container 'ghcr.io/roche-axelios/xoos/msi_caller:1.2.1'
 
     label 'process_medium'
     tag "${meta.id}"

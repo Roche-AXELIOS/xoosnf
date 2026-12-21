@@ -17,7 +17,7 @@ process REPLACE_VCF_IN_RESULTS {
     set -euo pipefail
 
     mkdir -p '${result_dir_name}'
-    cp -a input_results/. '${result_dir_name}'/
+    cp -aL input_results/. '${result_dir_name}'/
     cp reheadered.vcf.gz '${result_dir_name}'/${vcf_pattern}
     cp reheadered.vcf.gz.tbi '${result_dir_name}'/${vcf_pattern}.tbi
     """
@@ -25,7 +25,7 @@ process REPLACE_VCF_IN_RESULTS {
     stub:
     """
     mkdir -p '${result_dir_name}'
-    cp -a input_results/. '${result_dir_name}'/
+    cp -aL input_results/. '${result_dir_name}'/
     cp reheadered.vcf.gz '${result_dir_name}'/${vcf_pattern}
     cp reheadered.vcf.gz.tbi '${result_dir_name}'/${vcf_pattern}.tbi
     """

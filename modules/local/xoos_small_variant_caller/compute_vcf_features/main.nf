@@ -2,7 +2,7 @@ include { germlineLibraryTypeOption } from '../germline_library_type'
 
 process XOOS_SMALL_VARIANT_CALLER_COMPUTE_VCF_FEATURES {
     conda false
-    container 'ghcr.io/roche-axelios/xoos/small_variant_caller:1.2.0'
+    container 'ghcr.io/roche-axelios/xoos/small_variant_caller:1.2.1'
 
     label 'process_high'
 

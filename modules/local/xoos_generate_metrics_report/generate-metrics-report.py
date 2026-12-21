@@ -148,7 +148,7 @@ def read_collapser_metrics(
 def parse_svc_metrics(
     sample_name: str, source: str, input_file: Path
 ) -> list[Metric]:
-    """Parse small variant caller filter_variants QC metrics TSV."""
+    """Parse small variant caller filter_variants summary metrics TSV."""
     logging.info(f"Parsing small variant caller metrics from: {input_file}")
 
     metrics: list[Metric] = []

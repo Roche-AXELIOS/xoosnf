@@ -10,6 +10,7 @@ Each profile explicitly sets all parameters listed below unless marked with `—
 | `variant_calling_mode`                         | `germline`          | `germline`                    | `somatic_tn`          | `somatic_tn`                    | `none`             | `none`                     |
 | `aligner`                                      | `pb_giraffe`        | `pb_giraffe`                  | `pb_fq2bam`           | `pb_fq2bam`                     | `pb_fq2bam`        | `pb_fq2bam`                |
 | `enable_pangenome_personalization`             | ✅                  | ✅                            | ❌                    | ❌                              | ❌                 | ❌                         |
+| `enable_giraffe_chrm_wrapping`                 | ✅                  | ✅                            | ❌                    | ❌                              | ❌                 | ❌                         |
 | **Demultiplex**                                |                     |                               |                       |                                 |                    |                            |
 | `exclude_partial_reads`                        | ✅                  | ✅                            | ✅                    | ✅                              | ✅                 | ✅                         |
 | `enable_demux_strand_detect`                   | ❌                  | ❌                            | ❌                    | ❌                              | ❌                 | ❌                         |
@@ -61,6 +62,7 @@ MSI calling is currently opt-in and is not enabled by any production profile. Wh
 | `variant_calling_mode`                     | `somatic_to`          | `somatic_to`                    |
 | `aligner`                                  | `pb_fq2bam`           | `pb_fq2bam`                     |
 | `enable_pangenome_personalization`         | ❌                    | ❌                              |
+| `enable_giraffe_chrm_wrapping`             | ❌                    | ❌                              |
 | **Demultiplex**                            |                       |                                 |
 | `exclude_partial_reads`                    | ✅                    | ✅                              |
 | `enable_demux_strand_detect`               | ❌                    | ❌                              |
@@ -103,6 +105,7 @@ MSI calling is currently opt-in and is not enabled by any production profile. Wh
 | `variant_calling_mode`                         | `none`        | `none`                | `germline`           | `germline`                     |
 | `aligner`                                      | `pb_fq2bam`   | `pb_fq2bam`           | `pb_giraffe`         | `pb_giraffe`                   |
 | `enable_pangenome_personalization`             | ❌            | ❌                    | ✅                   | ✅                             |
+| `enable_giraffe_chrm_wrapping`                 | ❌            | ❌                    | ✅                   | ✅                             |
 | **Demultiplex**                                |               |                       |                      |                                |
 | `exclude_partial_reads`                        | ✅            | ✅                    | ❌                   | ❌                             |
 | `enable_demux_strand_detect`                   | ❌            | ❌                    | ❌                   | ❌                             |

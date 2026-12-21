@@ -29,8 +29,8 @@ def test_parse_svc_metrics_reads_filter_variants_tsv():
     )
 
     assert [(metric.name, metric.value) for metric in metrics] == [
-        ("small_variant_tumor_normal/qc_status", "pass"),
-        ("small_variant_tumor_normal/qc_status%", "NA"),
+        ("small_variant_tumor_normal/has_pass_variant", "true"),
+        ("small_variant_tumor_normal/has_pass_variant%", "NA"),
         ("small_variant_tumor_normal/num_pass_variants", "10"),
         ("small_variant_tumor_normal/num_pass_variants%", "50.00"),
         ("small_variant_tumor_normal/num_filter_ML_Score", "2"),
@@ -63,8 +63,8 @@ def test_parse_svc_metrics_cli_writes_json(tmp_path: Path):
 
     data = json.loads(output.read_text())
     assert data[0] == {
-        "name": "small_variant_tumor_normal/qc_status",
-        "value": "pass",
+        "name": "small_variant_tumor_normal/has_pass_variant",
+        "value": "true",
         "sort_order": generate_metrics_report.SORT_ORDER_SVC,
         "sample_name": "HG002",
     }

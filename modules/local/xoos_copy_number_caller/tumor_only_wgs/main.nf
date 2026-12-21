@@ -1,6 +1,6 @@
 process XOOS_COPY_NUMBER_CALLER_TUMOR_ONLY_WGS {
     conda false
-    container 'ghcr.io/roche-axelios/xoos/copy_number_caller:1.2.0'
+    container 'ghcr.io/roche-axelios/xoos/copy_number_caller:1.2.1'
 
     label 'process_high'
     tag "${meta.id}"

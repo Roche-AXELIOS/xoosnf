@@ -97,15 +97,25 @@ jobs:
           fetch-depth: 0
 
       - name: Free disk space
-        uses: jlumbroso/free-disk-space@v1.3.0
+        uses: insightsengineering/disk-space-reclaimer@dae9fabcb8febe09f6585471948acf9dc9a57489
         with:
-          tool-cache: false
+          tools-cache: true
           android: true
-          dotnet: false
+          dotnet: true
           haskell: true
           large-packages: false
           docker-images: true
           swap-storage: true
+
+      # A shard's pipeline tests pull many large images (Parabricks, GATK,
+      # picard) onto the root disk, the only disk of these runners. Remove the
+      # preinstalled toolchains the tests never use; Java stays for Nextflow.
+      - name: Free more disk space
+        run: |
+          sudo rm -rf /usr/local/.ghcup /usr/share/swift /usr/local/share/boost \
+            /usr/local/share/powershell /usr/local/share/chromium /usr/local/julia* \
+            /opt/microsoft /opt/google /opt/az /usr/lib/google-cloud-sdk
+          df -h /
 
       - name: Docker login
         env:

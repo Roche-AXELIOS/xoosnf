@@ -45,11 +45,6 @@
                     "type": "string",
                     "description": "Path to a workflow configuration YAML. Stored for provenance; not parsed by the pipeline.",
                     "fa_icon": "fas fa-file-alt"
-                },
-                "enable_bam_reheader": {
-                    "type": "boolean",
-                    "description": "Reheader pre-aligned BAM inputs so each @RG line's ID and SM tags are set to the samplesheet sample_name. Only applies to BAM-start inputs (file_type 'bam'); freshly aligned BAMs are unaffected.",
-                    "fa_icon": "fas fa-tag"
                 }
             }
         },
@@ -93,7 +88,7 @@
                 "giraffe_index_dir": {
                     "type": "string",
                     "format": "directory-path",
-                    "description": "Path to the directory containing Giraffe reference files. Required for Giraffe mitochondrial BAM post-processing when pre-aligned BAM/CRAM inputs are present.",
+                    "description": "Path to the directory containing filtered/base Giraffe reference files. Used for alignment and mitochondrial BAM post-processing when pangenome personalization is disabled.",
                     "exists": true
                 },
                 "giraffe_reference_linearized": {
@@ -102,10 +97,22 @@
                     "description": "Path to the linearized FASTA file for the Giraffe reference.",
                     "exists": true
                 },
+                "giraffe_chrm_wrapped_index_dir": {
+                    "type": "string",
+                    "format": "directory-path",
+                    "description": "Path to the directory containing filtered Giraffe reference files with chrM wrapping, used when Giraffe chrM wrapping is enabled without pangenome personalization.",
+                    "exists": true
+                },
+                "giraffe_chrm_wrapped_reference_linearized": {
+                    "type": "string",
+                    "format": "path",
+                    "description": "Path to the linearized FASTA file for the filtered Giraffe reference with chrM wrapping.",
+                    "exists": true
+                },
                 "unfiltered_giraffe_index_dir": {
                     "type": "string",
                     "format": "directory-path",
-                    "description": "Path to the directory containing unfiltered Giraffe reference files used for pangenome personalization.",
+                    "description": "Path to the directory containing unfiltered Giraffe reference files used for pangenome personalization and for mitochondrial BAM post-processing when personalization is enabled.",
                     "exists": true
                 },
                 "unfiltered_giraffe_reference_linearized": {
@@ -522,6 +529,11 @@
                     "type": "boolean",
                     "description": "Enable sample-specific Giraffe graph personalization before alignment. Supported only for `pb_giraffe` and `vg_giraffe`."
                 },
+                "enable_giraffe_chrm_wrapping": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Use chrM-wrapped Giraffe resources and vg 1.77 chrM wrapping during personalization. When disabled, personalization uses vg 1.70 without chrM wrapping."
+                },
                 "pangenome_personalization_downsample_read_count": {
                     "type": "integer",
                     "default": 350000000,
@@ -568,11 +580,28 @@
                             "required": ["unfiltered_giraffe_index_dir", "unfiltered_giraffe_reference_linearized"]
                         },
                         "else": {
-                            "required": ["giraffe_index_dir", "giraffe_reference_linearized"]
+                            "if": {
+                                "properties": {
+                                    "enable_giraffe_chrm_wrapping": {
+                                        "const": true
+                                    }
+                                },
+                                "required": ["enable_giraffe_chrm_wrapping"]
+                            },
+                            "then": {
+                                "required": [
+                                    "giraffe_chrm_wrapped_index_dir",
+                                    "giraffe_chrm_wrapped_reference_linearized"
+                                ]
+                            },
+                            "else": {
+                                "required": ["giraffe_index_dir", "giraffe_reference_linearized"]
+                            },
+                            "errorMessage": "Giraffe aligners require the applicable filtered, chrM-wrapped, or unfiltered Giraffe resources according to enable_giraffe_chrm_wrapping and enable_pangenome_personalization."
                         },
-                        "errorMessage": "Giraffe aligners require giraffe_index_dir and giraffe_reference_linearized, or unfiltered_giraffe_index_dir and unfiltered_giraffe_reference_linearized when enable_pangenome_personalization is true."
+                        "errorMessage": "Giraffe aligners require the applicable filtered, chrM-wrapped, or unfiltered Giraffe resources according to enable_giraffe_chrm_wrapping and enable_pangenome_personalization."
                     },
-                    "errorMessage": "Giraffe aligners (pb_giraffe, vg_giraffe) require Giraffe index files. Provide giraffe_index_dir and giraffe_reference_linearized, or enable pangenome personalization and provide unfiltered_giraffe_index_dir and unfiltered_giraffe_reference_linearized."
+                    "errorMessage": "Giraffe aligners (pb_giraffe, vg_giraffe) require Giraffe index files. Provide filtered resources, chrM-wrapped filtered resources when enable_giraffe_chrm_wrapping is true, or unfiltered resources when enable_pangenome_personalization is true."
                 },
                 {
                     "if": {
@@ -1435,7 +1464,7 @@
             "properties": {
                 "xoos_registry": {
                     "type": "string",
-                    "description": "Container registry for XOOS module images. Defaults to 'navifyplatform-eug-docker.jfrog.io' when not set.",
+                    "description": "Container registry for XOOS module images. Defaults to 'ghcr.io/roche-axelios' when not set.",
                     "fa_icon": "fas fa-server"
                 },
                 "xoos_version": {
@@ -1729,50 +1758,9 @@
                                 "enum": ["pb_giraffe", "vg_giraffe"]
                             }
                         },
-                        "required": [
-                            "variant_calling_mode",
-                            "enable_mitochondrial_variant_caller",
-                            "aligner",
-                            "giraffe_index_dir"
-                        ]
+                        "required": ["variant_calling_mode", "enable_mitochondrial_variant_caller", "aligner"]
                     },
-                    "errorMessage": "enable_giraffe_mitochondrial_bam_post_process requires germline mitochondrial variant calling with aligner 'pb_giraffe' or 'vg_giraffe' and giraffe_index_dir."
-                },
-                {
-                    "if": {
-                        "allOf": [
-                            {
-                                "properties": {
-                                    "enable_mitochondrial_variant_caller": {
-                                        "const": true
-                                    }
-                                },
-                                "required": ["enable_mitochondrial_variant_caller"]
-                            },
-                            {
-                                "properties": {
-                                    "aligner": {
-                                        "enum": ["pb_giraffe", "vg_giraffe"]
-                                    }
-                                },
-                                "required": ["aligner"]
-                            },
-                            {
-                                "not": {
-                                    "properties": {
-                                        "enable_giraffe_mitochondrial_bam_post_process": {
-                                            "const": false
-                                        }
-                                    },
-                                    "required": ["enable_giraffe_mitochondrial_bam_post_process"]
-                                }
-                            }
-                        ]
-                    },
-                    "then": {
-                        "required": ["giraffe_index_dir"]
-                    },
-                    "errorMessage": "Giraffe mitochondrial BAM post-processing defaults to enabled when mitochondrial variant calling uses a Giraffe aligner, so giraffe_index_dir is required unless enable_giraffe_mitochondrial_bam_post_process is explicitly false."
+                    "errorMessage": "enable_giraffe_mitochondrial_bam_post_process requires germline mitochondrial variant calling with aligner 'pb_giraffe' or 'vg_giraffe'. The applicable filtered, chrM-wrapped, or unfiltered Giraffe resources are required according to enable_giraffe_chrm_wrapping and enable_pangenome_personalization."
                 },
                 {
                     "if": {

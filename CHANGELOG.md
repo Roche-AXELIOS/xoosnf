@@ -3,6 +3,31 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.1] - 2026-12-12
+
+### `Added`
+
+- Add `enable_giraffe_chrm_wrapping` to select chrM-wrapped Giraffe resources and vg 1.77 personalization; it is enabled by default for the germline WGS profiles. When disabled, retain the vg 1.70 path and existing filtered resources.
+
+### `Changed`
+
+- Removed the `enable_bam_reheader` option and input BAM reheader processing. Pre-aligned BAM read-group headers are preserved, and the BAM `SM` tag is used for variant calling.
+- Pass the original one-or-more Mutect BAMs directly to somatic tumor-normal and tumor-only `phase_variants`, removing the pre-phasing BAM merge.
+- Pass the same indexed reference FASTA used by `filter_variants` to tumor-normal and tumor-only `phase_variants` invocations, as required by the updated phaser.
+- Align SVC summary-metric reporting with the `has_pass_variant` metric emitted by the small variant caller; update parser fixtures, workflow assertions, and stub outputs from the retired `qc_status` name and `pass`/`fail` values.
+
+### `Fixed`
+
+- Replaced the unavailable `jlumbroso/free-disk-space` action with a pinned `insightsengineering/disk-space-reclaimer` action in the nf-test, integration-small, and pipeline-download workflows, preserving disk-cleanup settings.
+- Fixed somatic tumor-only sample-type propagation so a `sample_type` provided in the samplesheet is passed correctly to `filter_variants`; omitted values continue to use automatic detection.
+- Dereferenced staged symlinks when rebuilding copy-number and MSI result directories, preventing published outputs from pointing into the Nextflow work directory.
+- Select the unfiltered Giraffe graph resources for pre-aligned BAM mitochondrial post-processing when pangenome personalization is enabled.
+- Limit mitochondrial Parabricks MutectCaller to the GPUs allocated by Nextflow through `--num-gpus`.
+
+### `Known issues`
+
+- The small-variant caller can accept a blocklist BED for germline mitochondrial calling, but the pipeline does not currently pass one, which may reduce calling performance.
+
 ## [1.2.0]
 
 ### `Added`
@@ -89,6 +114,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The pipeline completion handler no longer aborts. `workflow.onComplete` read `workflow.success`, but inside that nested subworkflow closure the implicit `workflow` binding resolves to null, throwing "Cannot get property 'success' on null object" and skipping the completion summary (and failing the driver job). The run's success flag is now captured in the enclosing scope and read from there.
 - Germline copy-number results now use the sample name from the BAM `SM` tag consistently with HaplotypeCaller and the small-variant caller, while reheadering CNC VCFs back to the samplesheet sample name.
 
+### `Known issues`
+
+- The `enable_bam_reheader` parameter may cause the read-group ID in the BAM header to differ from the read-group tag on reads, leading to downstream errors or empty variant call sets; avoid enabling it.
+- Giraffe mitochondrial BAM post-processing may use incorrect graph resources for input BAMs aligned to a personalized pangenome and fail.
+- Somatic tumor-only and tumor-normal WGS phasing requires Mutect BAMs to be merged before phasing, which may increase runtime.
+- The small-variant caller can accept a blocklist BED for germline mitochondrial calling, but the pipeline does not currently pass one, which may reduce calling performance.
+
 ## [1.1.0] - 2026-07-12
 
 Initial release of Roche-AXELIOS/xoosnf, created with the [nf-core](https://nf-co.re/) template.
@@ -107,3 +139,4 @@ Initial release of Roche-AXELIOS/xoosnf, created with the [nf-core](https://nf-c
 
 [1.1.0]: https://github.com/Roche-AXELIOS/xoosnf/releases/tag/1.1.0
 [1.2.0]: https://github.com/Roche-AXELIOS/xoosnf/compare/1.1.0...1.2.0
+[1.2.1]: https://github.com/Roche-AXELIOS/xoosnf/compare/1.2.0...1.2.1

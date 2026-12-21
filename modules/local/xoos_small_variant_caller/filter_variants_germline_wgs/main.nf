@@ -21,7 +21,7 @@ def alignerOption(aligner) {
 
 process XOOS_SMALL_VARIANT_CALLER_FILTER_VARIANTS_GERMLINE_WGS {
     conda false
-    container 'ghcr.io/roche-axelios/xoos/small_variant_caller:1.2.0'
+    container 'ghcr.io/roche-axelios/xoos/small_variant_caller:1.2.1'
 
     label 'process_high'
 
@@ -75,6 +75,6 @@ process XOOS_SMALL_VARIANT_CALLER_FILTER_VARIANTS_GERMLINE_WGS {
     mkdir -p "small_variant_caller"
     touch 'small_variant_caller/${prefix}_svc.vcf.gz'
     touch 'small_variant_caller/${prefix}_svc.vcf.gz.tbi'
-    printf 'metric_name\\tvalue\\tpercentage\\tdenominator\\nqc_status\\tNA\\tNA\\tNA\\n' > 'small_variant_caller/${prefix}_svc_metrics.tsv'
+    printf 'metric_name\\tvalue\\tpercentage\\tdenominator\\nhas_pass_variant\\tNA\\tNA\\tNA\\n' > 'small_variant_caller/${prefix}_svc_metrics.tsv'
     """
 }

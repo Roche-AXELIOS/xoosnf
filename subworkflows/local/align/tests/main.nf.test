@@ -76,4 +76,80 @@ nextflow_workflow {
             )
         }
     }
+
+    test("stub - personalized vg_giraffe uses the non-wrapped haplotypes process") {
+        options "-stub"
+
+        setup {
+            TestFixture.under("${projectDir}/test-data-stub").bwaRef().giraffeRef().fastqs().root()
+        }
+
+        when {
+            params {
+                enable_pangenome_personalization = true
+                enable_giraffe_chrm_wrapping     = false
+            }
+            workflow {
+                """
+                def testDataDir = "\${projectDir}/test-data-stub"
+                input[0] = 'vg_giraffe'
+                input[1] = Channel.of(
+                    [ [id: 'HG001', run_name: 'test_run', run_type: 'SBX-D'], file("\${testDataDir}/inputs/fastq/HG001") ]
+                )
+                input[2] = Channel.value([ [id: 'reference'], file("\${testDataDir}/resources/bwa_ref/test.fna"), file("\${testDataDir}/resources/bwa_ref/test.fna.fai") ])
+                input[3] = Channel.value([ [], [] ])
+                input[4] = Channel.value([ [id: 'giraffe_idx'], file("\${testDataDir}/resources/giraffe_ref") ])
+                input[5] = Channel.value([])
+                """
+            }
+        }
+
+        then {
+            def taskNames = workflow.trace.tasks().collect { it.name }
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.out.giraffe_graphs.size() == 1 },
+                { assert taskNames.any { it.contains('VG_HAPLOTYPES') && !it.contains('CHRM_WRAPPING') } },
+                { assert !taskNames.any { it.contains('VG_HAPLOTYPES_CHRM_WRAPPING') } }
+            )
+        }
+    }
+
+    test("stub - personalized vg_giraffe uses the chrM-wrapped haplotypes process") {
+        options "-stub"
+
+        setup {
+            TestFixture.under("${projectDir}/test-data-stub").bwaRef().giraffeRef().fastqs().root()
+        }
+
+        when {
+            params {
+                enable_pangenome_personalization = true
+                enable_giraffe_chrm_wrapping     = true
+            }
+            workflow {
+                """
+                def testDataDir = "\${projectDir}/test-data-stub"
+                input[0] = 'vg_giraffe'
+                input[1] = Channel.of(
+                    [ [id: 'HG001', run_name: 'test_run', run_type: 'SBX-D'], file("\${testDataDir}/inputs/fastq/HG001") ]
+                )
+                input[2] = Channel.value([ [id: 'reference'], file("\${testDataDir}/resources/bwa_ref/test.fna"), file("\${testDataDir}/resources/bwa_ref/test.fna.fai") ])
+                input[3] = Channel.value([ [], [] ])
+                input[4] = Channel.value([ [id: 'giraffe_idx'], file("\${testDataDir}/resources/giraffe_ref") ])
+                input[5] = Channel.value([])
+                """
+            }
+        }
+
+        then {
+            def taskNames = workflow.trace.tasks().collect { it.name }
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.out.giraffe_graphs.size() == 1 },
+                { assert taskNames.any { it.contains('VG_HAPLOTYPES_CHRM_WRAPPING') } },
+                { assert !taskNames.any { it.contains(':VG_HAPLOTYPES (') } }
+            )
+        }
+    }
 }

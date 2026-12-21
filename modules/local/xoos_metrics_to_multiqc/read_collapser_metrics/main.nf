@@ -1,6 +1,6 @@
 process XOOS_READ_COLLAPSER_METRICS_TO_MULTIQC {
     conda false
-    container 'ghcr.io/roche-axelios/xoosnf/xoos-to-multiqc:1.2.0'
+    container 'ghcr.io/roche-axelios/xoosnf/xoos-to-multiqc:1.2.1'
 
     label 'process_single'
     tag "${meta.id}"

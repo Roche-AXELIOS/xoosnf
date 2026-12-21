@@ -1,6 +1,6 @@
 process XOOS_ALIGNMENT_METRICS_GC_BIAS {
     conda false
-    container 'ghcr.io/roche-axelios/xoos/alignment_metrics:1.2.0'
+    container 'ghcr.io/roche-axelios/xoos/alignment_metrics:1.2.1'
 
     label 'process_medium'
     tag "${meta1.id}"

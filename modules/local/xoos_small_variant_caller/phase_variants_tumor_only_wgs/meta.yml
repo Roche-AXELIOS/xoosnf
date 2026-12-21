@@ -1,5 +1,5 @@
 name: xoos_small_variant_caller_phase_variants_tumor_only_wgs
-description: Phase somatic variants using read-level evidence from a Mutect2 bamout BAM.
+description: Phase somatic variants using read-level evidence from one or more Mutect2 bamout BAMs.
 keywords:
   - small-variant-caller
   - phase
@@ -19,13 +19,13 @@ input:
         description: |
           Groovy Map containing sample information
           e.g. `[ id:'sample1' ]`
-    - bam:
+    - bams:
         type: file
-        description: Mutect2 bamout BAM file
+        description: One or more Mutect2 bamout BAM files
         ontologies: []
-    - bam_index:
+    - bam_indexes:
         type: file
-        description: BAM index file
+        description: BAM index files corresponding to the bamout BAM files
         ontologies: []
     - vcf:
         type: file
@@ -34,6 +34,19 @@ input:
     - vcf_index:
         type: file
         description: VCF index file
+        ontologies: []
+  - - meta2:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'sample1' ]`
+    - reference:
+        type: file
+        description: Reference FASTA used by filter_variants and phase_variants
+        ontologies: []
+    - reference_index:
+        type: file
+        description: Reference FASTA index corresponding to the reference FASTA
         ontologies: []
 output:
   vcf:

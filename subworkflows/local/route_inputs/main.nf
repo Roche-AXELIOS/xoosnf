@@ -1,6 +1,4 @@
 include { SUBSAMPLE_BASECALL_RUNS        } from '../subsample_basecall_runs/main'
-include { SAMTOOLS_REHEADER              } from '../../../modules/nf-core/samtools/reheader/main'
-include { SAMTOOLS_INDEX as SAMTOOLS_INDEX_REHEADER } from '../../../modules/nf-core/samtools/index/main'
 include { SAMTOOLS_CONVERT as SAMTOOLS_CONVERT_CRAM_TO_BAM } from '../../../modules/nf-core/samtools/convert/main'
 include { VERIFY_CRAM                    } from '../../../modules/local/verify_cram/main'
 include { convertSamplesheet ; validateSamplesheet } from '../utils_samplesheet/main'
@@ -215,7 +213,7 @@ workflow ROUTE_INPUTS {
     ch_bams = discoverAlignedInputs(ch_bam_runs, '.bam', '.bai')
 
     // Pre-aligned CRAM files -> discover [meta, cram, crai], verify they carry
-    // M5 tags, convert to BAM, and mix into ch_bams before the reheader step so
+    // M5 tags, convert to BAM, and mix into ch_bams so
     // converted CRAMs are handled identically to pre-aligned BAM inputs.
     ch_cram_runs = ch_run_sheet
         .filter { run_meta, _run_dir, _samplesheet -> run_meta.file_type == 'cram' }
@@ -234,7 +232,7 @@ workflow ROUTE_INPUTS {
         .any { row -> row.file_type?.trim() == 'cram' }
 
     // Pre-aligned CRAM files -> discover [meta, cram, crai], verify they carry
-    // M5 tags, convert to BAM, and mix into ch_bams before the reheader step so
+    // M5 tags, convert to BAM, and mix into ch_bams so
     // converted CRAMs are handled identically to pre-aligned BAM inputs.
     if (has_cram_inputs) {
         ch_cram_runs = ch_run_sheet
@@ -260,19 +258,6 @@ workflow ROUTE_INPUTS {
         ch_bams = ch_bams.mix(
             SAMTOOLS_CONVERT_CRAM_TO_BAM.out.bam.join(SAMTOOLS_CONVERT_CRAM_TO_BAM.out.bai)
         )
-    }
-
-    // Optionally reheader BAM-start inputs so their @RG SM/ID tags match the
-    // samplesheet sample_name (meta.id). Only applies to pre-aligned BAMs;
-    // freshly aligned BAMs already carry a correct @RG stamped during
-    // alignment. SAMTOOLS_REHEADER emits the BAM only, so re-index with
-    // SAMTOOLS_INDEX and rejoin to restore the [meta, bam, bai] shape that
-    // downstream steps consume.
-    if (params.enable_bam_reheader.toBoolean()) {
-        SAMTOOLS_REHEADER(ch_bams)
-        SAMTOOLS_INDEX_REHEADER(SAMTOOLS_REHEADER.out.bam)
-        // join by meta yields [meta, bam, bai] directly
-        ch_bams = SAMTOOLS_REHEADER.out.bam.join(SAMTOOLS_INDEX_REHEADER.out.index, by: 0)
     }
 
     emit:

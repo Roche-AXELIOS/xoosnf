@@ -2,9 +2,18 @@ def expandMultipleOptions(optionName, values) {
     return values.collect { value -> "${optionName} '${value}'" }.join(' \\\n')
 }
 
+def sampleTypeOption(sample_type) {
+    def sample_type_name = (sample_type ?: 'auto-detect').toString().trim().toLowerCase()
+    if (!(sample_type_name in ['auto-detect', 'ffpe', 'cell-line'])) {
+        error("Unknown sample type: ${sample_type}")
+    }
+
+    return "--sample-type ${sample_type_name}"
+}
+
 process XOOS_SMALL_VARIANT_CALLER_FILTER_VARIANTS_TUMOR_ONLY_WGS {
     conda false
-    container 'ghcr.io/roche-axelios/xoos/small_variant_caller:1.2.0'
+    container 'ghcr.io/roche-axelios/xoos/small_variant_caller:1.2.1'
 
     label 'process_high'
 
@@ -41,6 +50,7 @@ process XOOS_SMALL_VARIANT_CALLER_FILTER_VARIANTS_TUMOR_ONLY_WGS {
         ${popaf ? "--pop-af-vcf ${popaf}" : ''} \\
         ${pon ? "--pon-vcf '${pon}'" : ''} \\
         ${model ? "--model '${model}'" : ''} \\
+        ${sampleTypeOption(meta.sample_type)} \\
         --genome '${reference}' \\
         ${target_regions_bed ? "--target-regions '${target_regions_bed}'" : ''} \\
         --output-dir '.' \\
@@ -55,6 +65,6 @@ process XOOS_SMALL_VARIANT_CALLER_FILTER_VARIANTS_TUMOR_ONLY_WGS {
     """
     gzip -n < /dev/null > '${prefix}_svc.vcf.gz'
     touch '${prefix}_svc.vcf.gz.tbi'
-    printf 'metric_name\\tvalue\\tpercentage\\tdenominator\\nqc_status\\tNA\\tNA\\tNA\\n' > '${prefix}_svc_metrics.tsv'
+    printf 'metric_name\\tvalue\\tpercentage\\tdenominator\\nhas_pass_variant\\tNA\\tNA\\tNA\\n' > '${prefix}_svc_metrics.tsv'
     """
 }

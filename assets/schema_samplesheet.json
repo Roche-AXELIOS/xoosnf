@@ -47,7 +47,7 @@
             "sample_type": {
                 "type": "string",
                 "enum": ["auto-detect", "ffpe", "cell-line"],
-                "description": "Optional sample type for somatic tumor-normal model selection. Defaults to auto-detect when omitted or when paired samples disagree. Ignored for non-tumor-normal samples."
+                "description": "Optional sample type for somatic small-variant model selection. Defaults to auto-detect when omitted or when either paired tumor-normal sample is missing a type or uses auto-detect. Matching explicit paired types are preserved; conflicting explicit ffpe/cell-line types are rejected."
             },
             "reporter_vcf": {
                 "type": "string",

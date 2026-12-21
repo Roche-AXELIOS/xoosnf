@@ -1,5 +1,6 @@
 include { KMC_KMER_COUNT } from '../../../modules/local/kmc/main'
-include { VG_HAPLOTYPES  } from '../../../modules/local/vg/haplotypes/main'
+include { VG_HAPLOTYPES } from '../../../modules/local/vg/haplotypes/main'
+include { VG_HAPLOTYPES_CHRM_WRAPPING } from '../../../modules/local/vg/haplotypes_chrm_wrapping/main'
 include { VG_AUTOINDEX   } from '../../../modules/local/vg/autoindex/main'
 
 workflow CREATE_PERSONALIZED_PANGENOME {
@@ -23,7 +24,12 @@ workflow CREATE_PERSONALIZED_PANGENOME {
 
     kmc_out = KMC_KMER_COUNT(ch_fastq_for_personalization, params.pangenome_personalization_downsample_read_count)
 
-    haplotypes = VG_HAPLOTYPES(kmc_out.kff, ch_giraffe_index).graphs
+    if (params.enable_giraffe_chrm_wrapping.toBoolean()) {
+        haplotypes = VG_HAPLOTYPES_CHRM_WRAPPING(kmc_out.kff, ch_giraffe_index).graphs
+    }
+    else {
+        haplotypes = VG_HAPLOTYPES(kmc_out.kff, ch_giraffe_index).graphs
+    }
     graphs = VG_AUTOINDEX(haplotypes).graphs
 
     emit:

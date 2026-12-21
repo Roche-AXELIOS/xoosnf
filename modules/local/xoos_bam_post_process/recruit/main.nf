@@ -1,6 +1,6 @@
 process XOOS_BAM_POST_PROCESS_RECRUIT {
     conda false
-    container 'ghcr.io/roche-axelios/xoos/bam_post_process:1.2.0'
+    container 'ghcr.io/roche-axelios/xoos/bam_post_process:1.2.1'
 
     label 'process_medium'
 

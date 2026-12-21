@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+
+if [[ "${1:-}" == '+%s%3N' ]]; then
+    timestamp=$(/usr/bin/date +%s%N)
+    printf '%s\n' "${timestamp:0:13}"
+else
+    exec /usr/bin/date "$@"
+fi

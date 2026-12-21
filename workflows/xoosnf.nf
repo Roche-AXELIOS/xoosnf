@@ -39,6 +39,7 @@ include { paramsSummaryMap               } from 'plugin/nf-schema'
 include { paramsSummaryMultiqc           } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { softwareVersionsToYAML         } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { removeKey ; partitioningActive ; appendExtension ; replaceExtension ; resolveRefPathsFromIndexDir ; resolveChrmPathsFromIndexDir
+        ; resolveGiraffeIndexDir ; resolveGiraffeReferenceLinearized
         ; resolveGiraffeIndexComponents ; makeFileChannel ; makeDirChannel ; makeFilePairChannel ; makeFastaChannel ; resolveAdditionalAlignmentMetricsRegions
         ; resolveVcReferences ; pairTumorNormalBams } from '../subworkflows/local/utils_xoos_workflow/main'
 
@@ -108,7 +109,7 @@ workflow XOOS {
     ch_demultiplexed_fastqs = ROUTE_INPUTS.out.demultiplexed_fastqs
     ch_bams                 = ROUTE_INPUTS.out.bams
     // Keep the pre-aligned BAM/CRAM stream separate so mitochondrial BAM
-    // post-processing can attach a filtered Giraffe graph to these samples.
+    // post-processing can attach the run's selected base Giraffe graph to these samples.
     // ROUTE_INPUTS samples do not pass through ALIGN and therefore do not
     // produce a per-sample graph tuple.
     ch_pre_aligned_bams     = ch_bams
@@ -223,13 +224,12 @@ workflow XOOS {
         ? channel.value([[id: 'bwa_idx'], file(params.bwa_index_dir, type: 'dir', checkIfExists: true)])
         : channel.value([[], []])
 
+    def selected_giraffe_index_dir = resolveGiraffeIndexDir(params)
     ch_giraffe_idx = params.aligner in ['pb_giraffe', 'vg_giraffe']
         ? channel.value(
             [
                 [id: 'giraffe_idx'],
-                params.enable_pangenome_personalization.toBoolean()
-                    ? file(params.unfiltered_giraffe_index_dir, type: 'dir', checkIfExists: true)
-                    : file(params.giraffe_index_dir, type: 'dir', checkIfExists: true),
+                file(selected_giraffe_index_dir, type: 'dir', checkIfExists: true),
             ]
         )
         : channel.value([[], [], []])
@@ -237,10 +237,7 @@ workflow XOOS {
     ch_giraffe_chrm_paths = channel.value([])
     if (enable_giraffe_mitochondrial_bam_post_process
         && params.aligner in ['pb_giraffe', 'vg_giraffe']) {
-        def chrm_paths_index_dir = params.enable_pangenome_personalization.toBoolean()
-            ? params.unfiltered_giraffe_index_dir
-            : params.giraffe_index_dir
-        ch_giraffe_chrm_paths = channel.value(resolveChrmPathsFromIndexDir(chrm_paths_index_dir))
+        ch_giraffe_chrm_paths = channel.value(resolveChrmPathsFromIndexDir(selected_giraffe_index_dir))
     }
 
     // --ref-paths for pbrun giraffe so the BAM @SQ header order matches the
@@ -250,12 +247,12 @@ workflow XOOS {
     // unfiltered giraffe index directory (same prefix as the .gbz).
     if (params.aligner in ['pb_giraffe', 'vg_giraffe'] && params.enable_pangenome_personalization.toBoolean()) {
         ch_giraffe_ref_paths = channel.value(resolveRefPathsFromIndexDir(params.unfiltered_giraffe_index_dir))
-    } else if (params.aligner == 'pb_giraffe' && params.giraffe_reference_linearized) {
-        ch_giraffe_ref_paths = channel.value(file(replaceExtension(params.giraffe_reference_linearized, '.ref_paths_dict'), checkIfExists: true))
-    } else if (params.aligner == 'vg_giraffe' && params.giraffe_reference_linearized) {
+    } else if (params.aligner == 'pb_giraffe' && resolveGiraffeReferenceLinearized(params)) {
+        ch_giraffe_ref_paths = channel.value(file(replaceExtension(resolveGiraffeReferenceLinearized(params), '.ref_paths_dict'), checkIfExists: true))
+    } else if (params.aligner == 'vg_giraffe' && resolveGiraffeReferenceLinearized(params)) {
         // vg giraffe --ref-paths requires path names matching the GBZ graph; use the
         // sibling .ref_paths_dict only when it exists alongside the linearized reference.
-        def vg_ref_paths_file = file(replaceExtension(params.giraffe_reference_linearized, '.ref_paths_dict'))
+        def vg_ref_paths_file = file(replaceExtension(resolveGiraffeReferenceLinearized(params), '.ref_paths_dict'))
         ch_giraffe_ref_paths = vg_ref_paths_file.exists() ? channel.value(vg_ref_paths_file) : channel.value([])
     } else {
         ch_giraffe_ref_paths = channel.value([])
@@ -333,9 +330,10 @@ workflow XOOS {
             ch_giraffe_ref_paths,
         )
     }
-    // Keep the Giraffe graph used for alignment
-    // If a BAM is provided to the pipeline already aligned, the original Giraffe is unknown
-    // and we fall back to using the filtered/base Giraffe graph.
+    // Keep the Giraffe graph used for alignment.
+    // If a BAM is provided to the pipeline already aligned, the original Giraffe is unknown.
+    // Use the same base graph resource family selected for the run: the unfiltered graph
+    // when personalization is enabled, otherwise the filtered/base graph.
     if (params.aligner in ['pb_giraffe', 'vg_giraffe']) {
         ch_giraffe_graphs = align_out.giraffe_graphs
             .map { meta, graph, zipcodes, minimizers, dist ->
@@ -344,9 +342,9 @@ workflow XOOS {
 
         if (enable_giraffe_mitochondrial_bam_post_process) {
             // The graph used for a pre-aligned BAM is unknown. Use the
-            // filtered/base Giraffe.
+            // run's selected base Giraffe resource family.
             ch_pre_aligned_giraffe_graphs = ch_pre_aligned_bams.map { meta, _bam, _bai ->
-                def components = resolveGiraffeIndexComponents(params.giraffe_index_dir)
+                def components = resolveGiraffeIndexComponents(selected_giraffe_index_dir)
                 [removeKey(meta, 'personalized_on'), components.gbz, components.zipcodes, components.minimizer, components.dist]
             }
             ch_giraffe_graphs = ch_giraffe_graphs.mix(ch_pre_aligned_giraffe_graphs)
@@ -386,9 +384,7 @@ workflow XOOS {
     // Metrics reference: Giraffe has its own linearized reference created from extracting (linearizing) the
     // primary path of the graph reference. Use the linearized reference for metrics if aligned with
     // Giraffe (vg_giraffe or pb_giraffe); otherwise use the regular linear reference.
-    def candidate_linearized_ref = params.enable_pangenome_personalization.toBoolean()
-        ? params.unfiltered_giraffe_reference_linearized
-        : params.giraffe_reference_linearized
+    def candidate_linearized_ref = resolveGiraffeReferenceLinearized(params)
     def reference_for_metrics = params.aligner in ['pb_giraffe', 'vg_giraffe'] && candidate_linearized_ref
         ? candidate_linearized_ref
         : params.reference_fasta
@@ -786,7 +782,9 @@ workflow XOOS {
                 m.remove('group')
                 m.remove('bam_dedup_type')
                 m.remove('bam_secondary_rescued')
-                m.sample_type = meta.sample_type ?: 'ffpe'
+                // Preserve an explicit sample type from the samplesheet. When
+                // omitted, let filter_variants perform its own auto-detection.
+                m.sample_type = meta.sample_type ?: 'auto-detect'
                 // Return [meta, [tumor_bam], [tumor_bai]] to match the shape the
                 // Mutect subworkflows expect (list of BAMs, list of indexes).
                 return [m, [bam], [bai]]

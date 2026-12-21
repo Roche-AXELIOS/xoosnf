@@ -1,6 +1,6 @@
 process XOOS_ALIGNMENT_METRICS_ALL_STRATIFIED {
     conda false
-    container 'ghcr.io/roche-axelios/xoos/alignment_metrics:1.2.0'
+    container 'ghcr.io/roche-axelios/xoos/alignment_metrics:1.2.1'
 
     label 'process_high'
     tag "${meta1.id}"

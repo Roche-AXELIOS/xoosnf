@@ -74,7 +74,7 @@
                             "normal_sample_name": "HG001",
                             "svc_source": "small_variant_tumor_normal"
                         },
-                        "pair1_svc_metrics.tsv:md5,4b8e4d811a2f38f61c943d7d878bad01"
+                        "pair1_svc_metrics.tsv:md5,e915aa5acccf97dc29760feaf3ed9577"
                     ]
                 ],
                 "copy_number_caller_output": [
@@ -136,7 +136,7 @@
                             "normal_sample_name": "HG001",
                             "svc_source": "small_variant_tumor_normal"
                         },
-                        "pair1_svc_metrics.tsv:md5,4b8e4d811a2f38f61c943d7d878bad01"
+                        "pair1_svc_metrics.tsv:md5,e915aa5acccf97dc29760feaf3ed9577"
                     ]
                 ],
                 "svc_vcf": [
@@ -244,7 +244,7 @@
                             "normal_sample_name": "HG001",
                             "svc_source": "small_variant_tumor_normal"
                         },
-                        "pair1_svc_metrics.tsv:md5,4b8e4d811a2f38f61c943d7d878bad01"
+                        "pair1_svc_metrics.tsv:md5,e915aa5acccf97dc29760feaf3ed9577"
                     ]
                 ],
                 "copy_number_caller_output": [
@@ -315,7 +315,7 @@
                             "normal_sample_name": "HG001",
                             "svc_source": "small_variant_tumor_normal"
                         },
-                        "pair1_svc_metrics.tsv:md5,4b8e4d811a2f38f61c943d7d878bad01"
+                        "pair1_svc_metrics.tsv:md5,e915aa5acccf97dc29760feaf3ed9577"
                     ]
                 ],
                 "svc_vcf": [
@@ -414,7 +414,7 @@
                             "normal_sample_name": "HG001",
                             "svc_source": "small_variant_tumor_normal"
                         },
-                        "pair1_svc_metrics.tsv:md5,4b8e4d811a2f38f61c943d7d878bad01"
+                        "pair1_svc_metrics.tsv:md5,e915aa5acccf97dc29760feaf3ed9577"
                     ]
                 ],
                 "copy_number_caller_output": [
@@ -476,7 +476,7 @@
                             "normal_sample_name": "HG001",
                             "svc_source": "small_variant_tumor_normal"
                         },
-                        "pair1_svc_metrics.tsv:md5,4b8e4d811a2f38f61c943d7d878bad01"
+                        "pair1_svc_metrics.tsv:md5,e915aa5acccf97dc29760feaf3ed9577"
                     ]
                 ],
                 "svc_vcf": [
@@ -610,7 +610,7 @@
                             "normal_sample_name": "HG001",
                             "svc_source": "small_variant_tumor_normal"
                         },
-                        "pair1_svc_metrics.tsv:md5,4b8e4d811a2f38f61c943d7d878bad01"
+                        "pair1_svc_metrics.tsv:md5,e915aa5acccf97dc29760feaf3ed9577"
                     ]
                 ],
                 "copy_number_caller_output": [
@@ -672,7 +672,7 @@
                             "normal_sample_name": "HG001",
                             "svc_source": "small_variant_tumor_normal"
                         },
-                        "pair1_svc_metrics.tsv:md5,4b8e4d811a2f38f61c943d7d878bad01"
+                        "pair1_svc_metrics.tsv:md5,e915aa5acccf97dc29760feaf3ed9577"
                     ]
                 ],
                 "svc_vcf": [

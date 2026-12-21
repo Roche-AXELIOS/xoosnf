@@ -137,7 +137,7 @@ nextflow_workflow {
                 { assert workflow.out.svc_pretrained_vcf.size() > 0 },
                 { assert workflow.out.svc_retrained_vcf.size() > 0 },
                 { assert metricsBySource.keySet() == (['small_variant_pretrained', 'small_variant_retrained'] as Set) },
-                { assert metricsBySource.values().every { lines -> lines.any { it.startsWith('qc_status\t') } } },
+                { assert metricsBySource.values().every { lines -> lines.any { it.startsWith('has_pass_variant\t') } } },
                 { assert snapshot(workflow.out.merged_vcf).match() }
             )
         }
@@ -699,7 +699,7 @@ nextflow_workflow {
                 { assert workflow.success },
                 { assert workflow.out.mitochondrial_vcf.size() > 0 },
                 { assert metricsBySource.keySet() == (['small_variant_pretrained', 'small_variant_mitochondria'] as Set) },
-                { assert metricsBySource.values().every { lines -> lines.any { it.startsWith('qc_status\t') } } },
+                { assert metricsBySource.values().every { lines -> lines.any { it.startsWith('has_pass_variant\t') } } },
                 { assert workflow.out.merged_vcf },
                 { assert snapshot(workflow.out.merged_vcf).match() },
                 { assert snapshot(workflow.out.mitochondrial_vcf).match("mitochondrial_vcf") }

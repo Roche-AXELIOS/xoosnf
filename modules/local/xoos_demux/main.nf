@@ -1,6 +1,6 @@
 process XOOS_DEMUX {
     conda false
-    container 'ghcr.io/roche-axelios/xoos/demux:1.2.0'
+    container 'ghcr.io/roche-axelios/xoos/demux:1.2.1'
 
     label 'process_high'
     tag "${meta.id}"

@@ -1,6 +1,5 @@
 include { MUTECT_GATK as MUTECT_GATK_TN                              } from '../mutect_gatk'
 include { MUTECT_PARABRICKS as MUTECT_PARABRICKS_TN                  } from '../mutect_parabricks'
-include { SAMBAMBA_MERGE                                             } from '../../../modules/local/sambamba/merge/main'
 include { XOOS_SMALL_VARIANT_CALLER_FILTER_VARIANTS_TUMOR_NORMAL_WGS } from '../../../modules/local/xoos_small_variant_caller/filter_variants_tumor_normal_wgs/main'
 include { XOOS_SMALL_VARIANT_CALLER_PHASE_VARIANTS_TUMOR_NORMAL_WGS  } from '../../../modules/local/xoos_small_variant_caller/phase_variants_tumor_normal_wgs/main'
 
@@ -65,15 +64,6 @@ workflow CALL_SOMATIC_SMALL_VARIANTS_TN {
         ch_mutect_stats = MUTECT_PARABRICKS_TN.out.stats
     }
 
-    // phase_variants accepts one indexed BAM. Mutect2 can emit one BAM per
-    // interval, so merge partitioned outputs while passing single BAMs through.
-    ch_mutect_bam_to_merge = ch_mutect_bam.filter { _meta, bams, _bais -> bams.size() > 1 }
-    ch_mutect_bam_single = ch_mutect_bam
-        .filter { _meta, bams, _bais -> bams.size() == 1 }
-        .map { meta, bams, bais -> [meta, bams[0], bais[0]] }
-    SAMBAMBA_MERGE(ch_mutect_bam_to_merge)
-    ch_phase_bam = SAMBAMBA_MERGE.out.bam.mix(ch_mutect_bam_single)
-
     XOOS_SMALL_VARIANT_CALLER_FILTER_VARIANTS_TUMOR_NORMAL_WGS(
         ch_mutect_bam.join(ch_mutect_vcf),
         ch_reference,
@@ -83,8 +73,11 @@ workflow CALL_SOMATIC_SMALL_VARIANTS_TN {
         ch_intervals_bed,
         aligner,
     )
+    // Phasing now accepts the same one-or-more Mutect bamouts used by
+    // filter_variants, so partitioned callers do not require a BAM merge.
     XOOS_SMALL_VARIANT_CALLER_PHASE_VARIANTS_TUMOR_NORMAL_WGS(
-        ch_phase_bam.join(XOOS_SMALL_VARIANT_CALLER_FILTER_VARIANTS_TUMOR_NORMAL_WGS.out.vcf),
+        ch_mutect_bam.join(XOOS_SMALL_VARIANT_CALLER_FILTER_VARIANTS_TUMOR_NORMAL_WGS.out.vcf),
+        ch_reference,
     )
 
     emit:

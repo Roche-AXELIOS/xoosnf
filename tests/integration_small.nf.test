@@ -1,3 +1,5 @@
+import java.util.zip.GZIPInputStream
+
 nextflow_pipeline {
 
     name "Test pipeline - integration small with subsampled inputs"
@@ -113,35 +115,118 @@ nextflow_pipeline {
     }
 
     test("integration small - germline bam") {
+        setup {
+            def testDataDir = System.getenv('TEST_DATA_DIR') ?: "${projectDir}/test-data"
+            def sourceRunSheet = new File("${testDataDir}/bam/runsheet.csv")
+            def parseRow = { line -> line.split(',', -1).collect { it.replaceAll(/^"|"$/, '').trim() } }
+            def runSheetLines = sourceRunSheet.readLines()
+            def runSheetHeader = parseRow(runSheetLines[0])
+            def runRow = parseRow(runSheetLines[1])
+            def resolveTestDataPath = { value ->
+                def path = new File(value)
+                if (path.isAbsolute()) {
+                    return path
+                }
+                [
+                    new File(sourceRunSheet.parentFile, path.path),
+                    new File(testDataDir, path.path)
+                ].find { it.exists() } ?: new File(sourceRunSheet.parentFile, path.path)
+            }
+            def runDir = resolveTestDataPath(runRow[runSheetHeader.indexOf('run_dir')])
+            def sourceSampleSheet = resolveTestDataPath(runRow[runSheetHeader.indexOf('samplesheet')])
+            def sampleSheetLines = sourceSampleSheet.readLines()
+            def sampleSheetHeader = parseRow(sampleSheetLines[0])
+            def sampleRow = parseRow(sampleSheetLines[1])
+            def sampleNameIndex = sampleSheetHeader.indexOf('sample_name')
+            def sampleSidIndex = sampleSheetHeader.indexOf('sample_sid')
+            def matchingBams = []
+            runDir.eachFileRecurse { file ->
+                if (file.name.endsWith('.bam') &&
+                    (file.name.contains(sampleRow[sampleNameIndex]) || file.name.contains(sampleRow[sampleSidIndex]))) {
+                    matchingBams << file
+                }
+            }
+            assert matchingBams.size() == 1
+            def sourceBam = matchingBams.find()
+
+            def bamHeader = new DataInputStream(new GZIPInputStream(new FileInputStream(sourceBam)))
+            assert new String(bamHeader.readNBytes(4), 'US-ASCII') == 'BAM\u0001'
+            def headerLength = Integer.reverseBytes(bamHeader.readInt())
+            def headerBytes = new byte[headerLength]
+            bamHeader.readFully(headerBytes)
+            bamHeader.close()
+            def bamSampleName = new String(headerBytes, 'UTF-8').readLines()
+                .find { it.startsWith('@RG\t') }
+                ?.split('\t')
+                ?.find { it.startsWith('SM:') }
+                ?.substring(3)
+            assert bamSampleName
+
+            def sampleAlias = 'HG001_BAM_SM_MISMATCH'
+            assert bamSampleName != sampleAlias
+            def fixtureDir = new File(launchDir, 'bam-sm-mismatch')
+            def aliasRunDir = new File(fixtureDir, 'run')
+            aliasRunDir.mkdirs()
+            java.nio.file.Files.createSymbolicLink(
+                new File(aliasRunDir, "${sampleAlias}.bam").toPath(),
+                sourceBam.canonicalFile.toPath()
+            )
+            java.nio.file.Files.createSymbolicLink(
+                new File(aliasRunDir, "${sampleAlias}.bam.bai").toPath(),
+                new File("${sourceBam}.bai").canonicalFile.toPath()
+            )
+
+            sampleRow[sampleNameIndex] = sampleAlias
+            new File(fixtureDir, 'samplesheet.csv').text =
+                ([sampleSheetHeader, sampleRow].collect { it.join(',') }.join('\n')) + '\n'
+            runRow[runSheetHeader.indexOf('run_dir')] = aliasRunDir.absolutePath
+            runRow[runSheetHeader.indexOf('samplesheet')] = new File(fixtureDir, 'samplesheet.csv').absolutePath
+            new File(fixtureDir, 'runsheet.csv').text =
+                ([runSheetHeader, runRow].collect { it.join(',') }.join('\n')) + '\n'
+        }
+
         when {
             params {
                 def testDataDir = System.getenv('TEST_DATA_DIR') ?: "${projectDir}/test-data"
                 load("${testDataDir}/resources/resources.json")
                 outdir                      = "$outputDir"
-                input                       = "${testDataDir}/bam/runsheet.csv"
+                input                       = "${launchDir}/bam-sm-mismatch/runsheet.csv"
                 aligner                     = 'pb_giraffe'
                 dedup_strategy              = 'markdup'
                 variant_calling_mode        = 'germline'
                 use_gatk_haplotype_caller   = true
                 enable_small_variant_caller = true
-                enable_copy_number_caller   = false
+                enable_copy_number_caller   = true
+                enable_copy_number_caller_baf = true
                 enable_str_caller           = false
             }
         }
 
         then {
-            def stableOutputFiles = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}'])
-            def stableVersions = path("$outputDir/pipeline_info/xoos_software_mqc_versions.yml").yaml
-                .findAll { k, v -> k != "Nextflow" && k != "Workflow" }
-                .collectEntries { process, tools ->
-                    [process, tools instanceof Map ? tools.keySet().findAll { it != "Nextflow" }.sort() : []]
+            def sampleAlias = 'HG001_BAM_SM_MISMATCH'
+            def emittedVcfs = []
+            def embeddedVcfs = []
+            new File(params.outdir).eachFileRecurse { file ->
+                if (file.name == "${sampleAlias}_cnc_reheadered.vcf.gz") {
+                    emittedVcfs << file
                 }
+                if (file.name == "${sampleAlias}_germline_copy_number_callset.vcf.gz") {
+                    embeddedVcfs << file
+                }
+            }
+            def sampleNameFromVcf = { file ->
+                def contents = new String(new GZIPInputStream(file.newInputStream()).readAllBytes(), 'UTF-8')
+                contents.readLines()
+                    .find { it.startsWith('#CHROM\t') }
+                    .split('\t')
+                    .last()
+            }
             assertAll(
                 { assert workflow.success },
-                { assert snapshot(
-                    stableVersions,
-                    stableOutputFiles
-                ).match() }
+                { assert emittedVcfs.size() == 1 },
+                { assert embeddedVcfs.size() == 1 },
+                { assert sampleNameFromVcf(emittedVcfs[0]) == sampleAlias },
+                { assert sampleNameFromVcf(embeddedVcfs[0]) == sampleAlias }
             )
         }
     }

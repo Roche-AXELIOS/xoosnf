@@ -42,7 +42,7 @@
                             "tumor_sample_name": "HG002",
                             "svc_source": "small_variant_tumor_only"
                         },
-                        "sample1_svc_metrics.tsv:md5,4b8e4d811a2f38f61c943d7d878bad01"
+                        "sample1_svc_metrics.tsv:md5,e915aa5acccf97dc29760feaf3ed9577"
                     ]
                 ],
                 "2": [
@@ -139,7 +139,7 @@
                             "tumor_sample_name": "HG002",
                             "svc_source": "small_variant_tumor_only"
                         },
-                        "sample1_svc_metrics.tsv:md5,4b8e4d811a2f38f61c943d7d878bad01"
+                        "sample1_svc_metrics.tsv:md5,e915aa5acccf97dc29760feaf3ed9577"
                     ]
                 ],
                 "svc_vcf": [
@@ -205,7 +205,7 @@
                             "tumor_sample_name": "HG002",
                             "svc_source": "small_variant_tumor_only"
                         },
-                        "sample1_svc_metrics.tsv:md5,4b8e4d811a2f38f61c943d7d878bad01"
+                        "sample1_svc_metrics.tsv:md5,e915aa5acccf97dc29760feaf3ed9577"
                     ]
                 ],
                 "2": [
@@ -400,7 +400,7 @@
                             "tumor_sample_name": "HG002",
                             "svc_source": "small_variant_tumor_only"
                         },
-                        "sample1_svc_metrics.tsv:md5,4b8e4d811a2f38f61c943d7d878bad01"
+                        "sample1_svc_metrics.tsv:md5,e915aa5acccf97dc29760feaf3ed9577"
                     ]
                 ],
                 "svc_vcf": [
@@ -499,7 +499,7 @@
                             "tumor_sample_name": "HG002",
                             "svc_source": "small_variant_tumor_only"
                         },
-                        "sample1_svc_metrics.tsv:md5,4b8e4d811a2f38f61c943d7d878bad01"
+                        "sample1_svc_metrics.tsv:md5,e915aa5acccf97dc29760feaf3ed9577"
                     ]
                 ],
                 "2": [
@@ -660,7 +660,7 @@
                             "tumor_sample_name": "HG002",
                             "svc_source": "small_variant_tumor_only"
                         },
-                        "sample1_svc_metrics.tsv:md5,4b8e4d811a2f38f61c943d7d878bad01"
+                        "sample1_svc_metrics.tsv:md5,e915aa5acccf97dc29760feaf3ed9577"
                     ]
                 ],
                 "svc_vcf": [
@@ -734,7 +734,7 @@
                             "tumor_sample_name": "HG002",
                             "svc_source": "small_variant_tumor_only"
                         },
-                        "sample1_svc_metrics.tsv:md5,4b8e4d811a2f38f61c943d7d878bad01"
+                        "sample1_svc_metrics.tsv:md5,e915aa5acccf97dc29760feaf3ed9577"
                     ]
                 ],
                 "2": [
@@ -839,7 +839,7 @@
                             "tumor_sample_name": "HG002",
                             "svc_source": "small_variant_tumor_only"
                         },
-                        "sample1_svc_metrics.tsv:md5,4b8e4d811a2f38f61c943d7d878bad01"
+                        "sample1_svc_metrics.tsv:md5,e915aa5acccf97dc29760feaf3ed9577"
                     ]
                 ],
                 "svc_vcf": [
@@ -905,7 +905,7 @@
                             "tumor_sample_name": "HG002",
                             "svc_source": "small_variant_tumor_only"
                         },
-                        "sample1_svc_metrics.tsv:md5,4b8e4d811a2f38f61c943d7d878bad01"
+                        "sample1_svc_metrics.tsv:md5,e915aa5acccf97dc29760feaf3ed9577"
                     ]
                 ],
                 "2": [
@@ -1002,7 +1002,7 @@
                             "tumor_sample_name": "HG002",
                             "svc_source": "small_variant_tumor_only"
                         },
-                        "sample1_svc_metrics.tsv:md5,4b8e4d811a2f38f61c943d7d878bad01"
+                        "sample1_svc_metrics.tsv:md5,e915aa5acccf97dc29760feaf3ed9577"
                     ]
                 ],
                 "svc_vcf": [

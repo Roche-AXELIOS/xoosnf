@@ -28,7 +28,7 @@ def alignerSampleTypeOptions(sample_type, aligner) {
 
 process XOOS_SMALL_VARIANT_CALLER_FILTER_VARIANTS_TUMOR_NORMAL_WGS {
     conda false
-    container 'ghcr.io/roche-axelios/xoos/small_variant_caller:1.2.0'
+    container 'ghcr.io/roche-axelios/xoos/small_variant_caller:1.2.1'
 
     label 'process_high'
 
@@ -78,6 +78,6 @@ process XOOS_SMALL_VARIANT_CALLER_FILTER_VARIANTS_TUMOR_NORMAL_WGS {
     """
     gzip -n < /dev/null > '${prefix}_svc.vcf.gz'
     touch '${prefix}_svc.vcf.gz.tbi'
-    printf 'metric_name\\tvalue\\tpercentage\\tdenominator\\nqc_status\\tNA\\tNA\\tNA\\n' > '${prefix}_svc_metrics.tsv'
+    printf 'metric_name\\tvalue\\tpercentage\\tdenominator\\nhas_pass_variant\\tNA\\tNA\\tNA\\n' > '${prefix}_svc_metrics.tsv'
     """
 }

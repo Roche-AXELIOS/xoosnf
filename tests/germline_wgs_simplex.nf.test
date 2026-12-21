@@ -93,9 +93,14 @@ nextflow_pipeline {
 
         then {
             def simplexConfig = new File("${projectDir}/conf/simplex.config").text
+            def germlineConfig = new File("${projectDir}/conf/germline.config").text
             assertAll(
                 { assert workflow.success },
                 { assert simplexConfig =~ /(?s)germline_wgs_simplex_benchmark\s*\{.*?subsample_bam_coverage_target\s*=\s*40\b/ },
+                { assert simplexConfig =~ /(?s)germline_wgs_simplex\s*\{.*?enable_giraffe_chrm_wrapping\s*=\s*true\b/ },
+                { assert simplexConfig =~ /(?s)germline_wgs_simplex_benchmark\s*\{.*?enable_giraffe_chrm_wrapping\s*=\s*true\b/ },
+                { assert germlineConfig =~ /(?s)germline_wgs_duplex\s*\{.*?enable_giraffe_chrm_wrapping\s*=\s*true\b/ },
+                { assert germlineConfig =~ /(?s)germline_wgs_duplex_benchmark\s*\{.*?enable_giraffe_chrm_wrapping\s*=\s*true\b/ },
                 { assert params.enable_subsample_bam.toBoolean() },
                 { assert (params.subsample_bam_coverage_target as Integer) == 40 },
             )

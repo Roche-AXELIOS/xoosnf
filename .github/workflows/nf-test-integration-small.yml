@@ -46,9 +46,9 @@ jobs:
           fetch-depth: 0
 
       - name: Free disk space
-        uses: jlumbroso/free-disk-space@v1.3.0
+        uses: insightsengineering/disk-space-reclaimer@dae9fabcb8febe09f6585471948acf9dc9a57489
         with:
-          tool-cache: false
+          tools-cache: false
           android: true
           dotnet: true
           haskell: true

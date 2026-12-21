@@ -1,6 +1,6 @@
 process XOOS_GERMLINE_FILTERING {
     conda false
-    container 'ghcr.io/roche-axelios/xoos/germline_filtering:1.2.0'
+    container 'ghcr.io/roche-axelios/xoos/germline_filtering:1.2.1'
 
     label 'process_high'
     tag "${meta.id}"

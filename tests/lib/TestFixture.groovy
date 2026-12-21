@@ -150,6 +150,39 @@ HG002,CCTGCGGTTGAA,T,pair1
         return this
     }
 
+    /** Filtered Giraffe index and linearized reference with chrM wrapping. */
+    TestFixture giraffeChrmWrappedRef() {
+        def dir = "${root}/resources/giraffe_chrm_wrapped_ref"
+        [
+            'test.gbz', 'test.min', 'test.dist', 'test.gbwt', 'test.hapl',
+            'test.pg', 'test.ri', 'test.vg', 'test.fa', 'test.fa.fai', 'test.dict',
+            'test.shortread.withzip.min', 'test.shortread.zipcodes',
+            'test.zipcodes', 'test.ref_paths_dict', 'test.chrm_paths.grch38.gaf',
+        ].each { emptyFile("${dir}/${it}") }
+        resourceParams.putAll([
+            giraffe_chrm_wrapped_index_dir           : dir,
+            giraffe_chrm_wrapped_reference_linearized: "${dir}/test.fa",
+        ])
+        return this
+    }
+
+    /** Unfiltered Giraffe index used as the base for pangenome personalization. */
+    TestFixture unfilteredGiraffeRef() {
+        def dir = "${root}/resources/unfiltered_giraffe_ref"
+        [
+            'zipcodes', 'gbz', 'min', 'dist', 'gbwt', 'hapl',
+            'pg', 'ri', 'vg', 'fa', 'fa.fai', 'dict',
+            'shortread.withzip.min', 'shortread.zipcodes',
+            'ref_paths_dict', 'chrm_paths.grch38.gaf',
+        ].each { emptyFile("${dir}/unfiltered.${it}") }
+        // Pipeline derives {prefix}.zipcodes from the .gbz basename.
+        resourceParams.putAll([
+            unfiltered_giraffe_index_dir           : dir,
+            unfiltered_giraffe_reference_linearized: "${dir}/unfiltered.fa",
+        ])
+        return this
+    }
+
     /** Pre-built RTG SDF directory for the reference_sdf parameter. */
     TestFixture referenceSdf() {
         def dir = "${root}/resources/reference_sdf"
